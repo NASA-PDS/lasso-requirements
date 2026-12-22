@@ -72,6 +72,11 @@ class Requirements:
     def _get_requirement_tag_map(self):
         """Get a requirement tag map."""
         requirements_tag_map = {}
+        # Everything closed after the previous stable release belongs to the upcoming release, even if
+        # development tags were created in between.
+        release_cutoff = (
+            self._tags.get_previous_stable_tag_date(exclude=(self._release,)) if self._release else None
+        )
         for issue in self._repo.issues(state="closed", direction="asc"):
             if issue.body:
                 body_sections = issue.body.split("**Applicable requirements")
@@ -87,9 +92,13 @@ class Requirements:
                             requirements_tag_map[req] = {"issues": set(), "tags": set()}
                         issue_date_isoz = issue.closed_at.isoformat().replace("+00:00", "Z")
                         earliest_tag_closed_after = self._tags.get_earliest_tag_after(issue_date_isoz)
-                        if earliest_tag_closed_after is None or (
-                            self._release
-                            and earliest_tag_closed_after == "release/" + self._release.lstrip("v")
+                        if (
+                            earliest_tag_closed_after is None
+                            or (
+                                self._release
+                                and earliest_tag_closed_after == "release/" + self._release.lstrip("v")
+                            )
+                            or (release_cutoff and issue_date_isoz > release_cutoff)
                         ):
                             # Map the roundup trigger tag to the upcoming release as well.
                             earliest_tag_closed_after = self._release
