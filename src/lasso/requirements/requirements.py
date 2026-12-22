@@ -25,17 +25,23 @@ class Requirements:
 
     ISSUE_TYPES = ["bug", "enhancement"]
 
-    def __init__(self, org, repo, token=None, dev=False):
-        """Initializer."""
+    def __init__(self, org, repo, token=None, dev=False, release=None):
+        """Initializer.
+
+        If ``release`` is given (e.g., ``v4.1.0``), it is used as the current version even if that tag
+        does not exist yet, and issues closed after the latest existing tag are treated as part of it.
+        Otherwise the latest existing tag is the current version.
+        """
         self._organization = org
         self._repository = repo
         self._dev = dev
+        self._release = release
 
         gh = github3.login(token=token)
         self._repo = gh.repository(self._organization, self._repository)
         self._requirements = self._get_requirements_from_issues()
         self._tags = Tags(org, repo, token=token)
-        self._current_tag = self._tags.get_latest_tag(self._dev)
+        self._current_tag = self._release or self._tags.get_latest_tag(self._dev)
         self._requirements_tag_map = self._get_requirement_tag_map()
 
     def _get_requirement_topic(self, issue):
@@ -81,6 +87,9 @@ class Requirements:
                             requirements_tag_map[req] = {"issues": set(), "tags": set()}
                         issue_date_isoz = issue.closed_at.isoformat().replace("+00:00", "Z")
                         earliest_tag_closed_after = self._tags.get_earliest_tag_after(issue_date_isoz)
+                        if earliest_tag_closed_after is None:
+                            # Closed after the latest tag, so it belongs to the upcoming release (if known)
+                            earliest_tag_closed_after = self._release
                         requirements_tag_map[req]["issues"].add(issue.number)
                         requirements_tag_map[req]["tags"].add(earliest_tag_closed_after)
         return requirements_tag_map
