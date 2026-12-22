@@ -87,8 +87,11 @@ class Requirements:
                             requirements_tag_map[req] = {"issues": set(), "tags": set()}
                         issue_date_isoz = issue.closed_at.isoformat().replace("+00:00", "Z")
                         earliest_tag_closed_after = self._tags.get_earliest_tag_after(issue_date_isoz)
-                        if earliest_tag_closed_after is None:
-                            # Closed after the latest tag, so it belongs to the upcoming release (if known)
+                        if earliest_tag_closed_after is None or (
+                            self._release
+                            and earliest_tag_closed_after == "release/" + self._release.lstrip("v")
+                        ):
+                            # Map the roundup trigger tag to the upcoming release as well.
                             earliest_tag_closed_after = self._release
                         requirements_tag_map[req]["issues"].add(issue.number)
                         requirements_tag_map[req]["tags"].add(earliest_tag_closed_after)
