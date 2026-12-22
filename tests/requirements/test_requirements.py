@@ -2,7 +2,8 @@
 import logging
 import os
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime
+from datetime import timezone
 from unittest import mock
 
 from lasso.requirements.requirements import Requirements
