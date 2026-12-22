@@ -53,6 +53,13 @@ def main():
         default=False,
         help="Generate requirements with impacts related to latest dev/snapshot version",
     )
+    parser.add_argument(
+        "--release",
+        dest="release",
+        default=None,
+        help="Tag name of the upcoming release (e.g. v4.1.0) when it does not exist yet; "
+        "defaults to the latest existing tag",
+    )
     parser.add_argument("--output", dest="output", help="directory where version/REQUIREMENTS.md file is created")
     parser.add_argument("--format", dest="format", default="md", help="markdown (md) or html")
     parser.add_argument("--token", dest="token", help="github personal access token")
@@ -60,7 +67,9 @@ def main():
     logging.basicConfig(level=args.loglevel, format="%(levelname)s %(message)s")
 
     try:
-        requirements = Requirements(args.organization, args.repository, token=args.token, dev=args.dev)
+        requirements = Requirements(
+            args.organization, args.repository, token=args.token, dev=args.dev, release=args.release
+        )
         requirement_file = requirements.write_requirements(root_dir=args.output, format=args.format)
         print(requirement_file)
     except NoAppropriateVersionFoundError as e:
