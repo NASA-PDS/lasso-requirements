@@ -37,6 +37,24 @@ class Tags:
             if tag["date"] > date_iso:
                 return tag["name"]
 
+    def get_previous_stable_tag_date(self, exclude=()):
+        """Get the date of the latest stable release tag, or ``None`` if there is none.
+
+        Development tags, release-candidate tags, ``release/`` trigger tags, and any tag named in ``exclude``
+        are not stable releases and are skipped.
+        """
+        for tag in reversed(self.sorted_tags):
+            name = tag["name"]
+            if (
+                name in exclude
+                or name.startswith("release/")
+                or "-rc" in name
+                or Tags.is_dev_version(name)
+            ):
+                continue
+            return tag["date"]
+        return None
+
     def get_latest_tag(self, dev=False):
         """Get the latest tag."""
         latest_tag = None
@@ -61,7 +79,7 @@ class Tags:
     @classmethod
     def is_dev_version(cls, tag_name):
         """Tell if ``tag_name`` is a development version."""
-        return tag_name.endswith(Tags.PYTHON_DEV_SUFFIX) or tag_name.endswith(Tags.PYTHON_DEV_SUFFIX)
+        return tag_name.endswith(Tags.PYTHON_DEV_SUFFIX) or tag_name.endswith(Tags.JAVA_DEV_SUFFIX)
 
     @staticmethod
     def get_max_tag(tag_name, other_tag_name):

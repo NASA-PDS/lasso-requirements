@@ -7,6 +7,7 @@ from datetime import timezone
 from unittest import mock
 
 from lasso.requirements.requirements import Requirements
+from lasso.tags.tags import Tags
 
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("ADMIN_GITHUB_TOKEN")
@@ -58,6 +59,7 @@ class MyTestCase(unittest.TestCase):
         tags = mock.Mock()
         tags.get_latest_tag.return_value = "v4.0.2"
         tags.get_earliest_tag_after.return_value = None
+        tags.get_previous_stable_tag_date.return_value = None
 
         with mock.patch("lasso.requirements.requirements.github3") as gh3, mock.patch(
             "lasso.requirements.requirements.Tags", return_value=tags
@@ -69,6 +71,48 @@ class MyTestCase(unittest.TestCase):
 
             reqs = Requirements("NASA-PDS", "x")
             self.assertEqual(reqs._current_tag, "v4.0.2")
+
+    def test_release_ignores_intervening_dev_tag(self):
+        """Issues closed after the previous stable release map to the release, not to a dev tag in between."""
+        issue = mock.Mock(
+            number=1,
+            title="A requirement",
+            url="https://example.com/1",
+            body="**Applicable requirements**\n#1",
+            closed_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+        )
+        issue.labels.return_value = []
+        repo = mock.Mock()
+        repo.issues.return_value = [issue]
+        tags = mock.Mock()
+        tags.get_earliest_tag_after.return_value = "v4.1.0-dev"
+        tags.get_previous_stable_tag_date.return_value = "2026-01-01T00:00:00Z"
+
+        with mock.patch("lasso.requirements.requirements.github3") as gh3, mock.patch(
+            "lasso.requirements.requirements.Tags", return_value=tags
+        ):
+            gh3.login.return_value.repository.return_value = repo
+            reqs = Requirements("NASA-PDS", "x", release="v4.1.0")
+            self.assertEqual(reqs._requirements_tag_map[1]["tags"], {"v4.1.0"})
+
+            # Closed before the previous stable release: stays with the tag that followed it
+            tags.get_previous_stable_tag_date.return_value = "2026-02-01T00:00:00Z"
+            reqs = Requirements("NASA-PDS", "x", release="v4.1.0")
+            self.assertEqual(reqs._requirements_tag_map[1]["tags"], {"v4.1.0-dev"})
+
+    def test_previous_stable_tag_date_skips_non_stable_tags(self):
+        """Dev, SNAPSHOT, rc, and release/ trigger tags are never the previous stable release."""
+        with mock.patch("lasso.tags.tags.github3"):
+            tags = Tags("NASA-PDS", "x")
+        tags.sorted_tags = [
+            {"date": "2026-01-01T00:00:00Z", "name": "v4.0.0"},
+            {"date": "2026-01-02T00:00:00Z", "name": "v4.1.0-dev"},
+            {"date": "2026-01-03T00:00:00Z", "name": "v4.1.0-SNAPSHOT"},
+            {"date": "2026-01-04T00:00:00Z", "name": "v4.1.0-rc.1"},
+            {"date": "2026-01-05T00:00:00Z", "name": "release/4.1.0"},
+            {"date": "2026-01-06T00:00:00Z", "name": "v4.1.0"},
+        ]
+        self.assertEqual("2026-01-01T00:00:00Z", tags.get_previous_stable_tag_date(exclude=("v4.1.0",)))
 
     def test_nothing(self):
         """Placeholder to satisfy pytest until we can stub out services for real tests above."""
