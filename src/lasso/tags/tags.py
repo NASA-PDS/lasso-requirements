@@ -59,6 +59,8 @@ class Tags:
         """Get the latest tag."""
         latest_tag = None
         for tag in self._repo.tags():
+            if not Tags.is_parseable_version(tag.name):  # e.g., ``release/X.Y.Z`` trigger tags
+                continue
             if Tags.is_dev_version(tag.name) and dev:  # if we have a dev version and we look for dev version
                 latest_tag = Tags.get_max_tag(tag.name, latest_tag) if latest_tag else tag.name
             elif not (
@@ -80,6 +82,15 @@ class Tags:
     def is_dev_version(cls, tag_name):
         """Tell if ``tag_name`` is a development version."""
         return tag_name.endswith(Tags.PYTHON_DEV_SUFFIX) or tag_name.endswith(Tags.JAVA_DEV_SUFFIX)
+
+    @classmethod
+    def is_parseable_version(cls, tag_name):
+        """Tell if ``tag_name`` can be compared as a version."""
+        try:
+            version.parse(tag_name)
+        except version.InvalidVersion:
+            return False
+        return True
 
     @staticmethod
     def get_max_tag(tag_name, other_tag_name):
