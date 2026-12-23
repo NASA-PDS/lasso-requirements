@@ -1,8 +1,8 @@
 # Changelog
 
-## [«unknown»](https://github.com/NASA-PDS/lasso-requirements/tree/«unknown») (2026-12-23)
+## [release/1.2.1](https://github.com/NASA-PDS/lasso-requirements/tree/release/1.2.1) (2026-12-23)
 
-[Full Changelog](https://github.com/NASA-PDS/lasso-requirements/compare/v1.2.0...«unknown»)
+[Full Changelog](https://github.com/NASA-PDS/lasso-requirements/compare/v1.2.0...release/1.2.1)
 
 **Other closed issues:**
 
