@@ -24,6 +24,7 @@ class Requirements:
     """Requirements."""
 
     ISSUE_TYPES = ["bug", "enhancement"]
+    OTHER_ISSUE_TYPE = "other"
 
     def __init__(self, org, repo, token=None, dev=False, release=None):
         """Initializer.
@@ -163,16 +164,21 @@ class Requirements:
                 requirements_md.new_header(level=2, title=title)
                 if impacted:
                     issue_lines = {t: [] for t in Requirements.ISSUE_TYPES}
-                    for n in self._requirements_tag_map[req["number"]]["issues"]:
+                    issue_lines[Requirements.OTHER_ISSUE_TYPE] = []
+                    for n in sorted(self._requirements_tag_map[req["number"]]["issues"]):
                         issue = self._repo.issue(n)
-                        bug_or_enhancement = Requirements._issue_is_bug_or_enhancement(issue)
+                        bug_or_enhancement = (
+                            Requirements._issue_is_bug_or_enhancement(issue) or Requirements.OTHER_ISSUE_TYPE
+                        )
                         issue_lines[bug_or_enhancement].append(
                             f"{issue.title} ([#{n}](https://github.com/{self._repo}/issues/{n}))"
                         )
 
                     for issue_type, issue_list in issue_lines.items():
                         if len(issue_lines[issue_type]):
-                            requirements_md.new_paragraph(f"The {issue_type}s which impact this requirements are:")
+                            requirements_md.new_paragraph(f"The {issue_type} issues which impact this requirements are:"
+                                                          if issue_type == Requirements.OTHER_ISSUE_TYPE
+                                                          else f"The {issue_type}s which impact this requirements are:")
                             requirements_md.new_list(issue_list)
 
                 else:
