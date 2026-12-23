@@ -1,8 +1,20 @@
 # Changelog
 
-## [release/1.2.0](https://github.com/NASA-PDS/lasso-requirements/tree/release/1.2.0) (2026-12-22)
+## [1.2.1](https://github.com/NASA-PDS/lasso-requirements/tree/1.2.1) (2026-12-23)
 
-[Full Changelog](https://github.com/NASA-PDS/lasso-requirements/compare/2292ca55997a2ee90447fd8353deacfd8076063a...release/1.2.0)
+[Full Changelog](https://github.com/NASA-PDS/lasso-requirements/compare/release/1.2.1...1.2.1)
+
+**Other closed issues:**
+
+- Use the previous stable release as the cutoff when --release is given [\#6](https://github.com/NASA-PDS/lasso-requirements/issues/6)
+
+## [release/1.2.1](https://github.com/NASA-PDS/lasso-requirements/tree/release/1.2.1) (2026-12-23)
+
+[Full Changelog](https://github.com/NASA-PDS/lasso-requirements/compare/v1.2.0...release/1.2.1)
+
+## [v1.2.0](https://github.com/NASA-PDS/lasso-requirements/tree/v1.2.0) (2026-12-22)
+
+[Full Changelog](https://github.com/NASA-PDS/lasso-requirements/compare/2292ca55997a2ee90447fd8353deacfd8076063a...v1.2.0)
 
 **Defects:**
 
